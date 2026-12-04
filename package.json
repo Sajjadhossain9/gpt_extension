@@ -1,0 +1,13 @@
+{
+  "name": "mcq-sidebar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node backend/server.js",
+    "start:mock": "node backend/server.js --mock",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": { "jsdom": "^24.1.0" }
+}

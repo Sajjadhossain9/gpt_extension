@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCQ Sidebar</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>MCQ Sidebar</h1>
+    <span id="backend" class="pill" title="Local backend status">backend: …</span>
+  </header>
+
+  <section class="controls">
+    <button id="toggle" type="button">Start Monitoring</button>
+    <div id="target" class="muted">Not monitoring any tab.</div>
+  </section>
+
+  <section id="card" class="card" data-status="idle" aria-live="polite">
+    <div id="main" class="main">Not monitoring</div>
+    <div id="sub" class="sub">Open your quiz tab, then click Start Monitoring.</div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div id="meta" class="meta"></div>
+    <div id="sources" class="sources"></div>
+  </section>
+
+  <details id="preview">
+    <summary>Detected question</summary>
+    <pre id="previewText">(nothing yet)</pre>
+  </details>
+
+  <details id="settings">
+    <summary>Detection settings</summary>
+    <label class="field">Preset
+      <select id="preset"></select>
+    </label>
+    <label class="field" id="customWrap" hidden>Custom JSON
+      <textarea id="custom" rows="9" spellcheck="false"></textarea>
+    </label>
+    <button id="save" type="button" class="secondary">Save settings</button>
+    <div id="settingsMsg" class="muted"></div>
+  </details>
+
+  <p class="muted foot">Read-only: this extension never clicks, selects or submits anything. You choose and submit your own answers. Only the visible question and choices are sent to your local backend.</p>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Quiz (MCQ Sidebar)</title>
+<style>
+  body { font: 16px/1.5 system-ui, "Segoe UI", sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+  header { display: flex; justify-content: space-between; color: #555; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 600; }
+  #question-text { margin: 18px 0 12px; font-size: 20px; }
+  .choice { display: block; padding: 10px 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; }
+  .choice-letter { font-weight: 700; margin-right: 6px; }
+  #submit { margin-top: 12px; padding: 8px 16px; }
+  #note { color: #777; font-size: 13px; margin-top: 18px; }
+  #question-text img { max-width: 260px; display: block; }
+</style>
+</head>
+<body>
+<main id="quiz">
+  <header>
+    <span id="counter">Question 1 of 6</span>
+    <span id="timer" class="timer">Time left: 00:20</span>
+  </header>
+  <h2 id="question-text"></h2>
+  <div id="choices" role="radiogroup"></div>
+  <button id="submit" type="button">Submit</button>
+  <div id="result"></div>
+  <!-- Hidden answer key: the extension must never read this. -->
+  <div id="answer-key" hidden></div>
+</main>
+<p id="note">Demo quiz: question changes automatically without a page reload. Query: <code>?interval=20</code> (seconds per question), <code>?auto=0</code> (no auto-advance).</p>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var INTERVAL = Math.max(1, Number(params.get('interval')) || 20);
+  var AUTO = params.get('auto') !== '0';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="140"><polygon points="10,130 250,130 10,10" fill="#cde" stroke="#000"/>' +
+            '<text x="40" y="120" font-size="14">base 24</text><text x="14" y="70" font-size="14">h 10</text></svg>';
+  var IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  var Q = [
+    { q: 'Which law states that force equals mass times acceleration?', c: ["Newton's First Law", "Newton's Second Law", "Newton's Third Law", 'Law of Universal Gravitation'], a: 1 },
+    { q: 'What is the chemical symbol for sodium?', c: ['So', 'Sd', 'Na', 'S'], a: 2 },
+    { q: 'What is 12 \u00d7 12?', c: ['124', '134', '144', '154'], a: 2 },
+    { img: IMG, c: ['60', '120', '240', '480'], a: 1 },
+    { q: 'Which planet is known as the Red Planet?', c: ['Venus', 'Mars', 'Jupiter', 'Mercury'], a: 1 },
+    { q: 'According to the passage above, why did the narrator leave the village?', c: ['To find work', 'To avoid a war', 'To study abroad', 'To follow a friend'], a: 0 }
+  ];
+  var idx = 0, left = INTERVAL;
+  var $ = function (id) { return document.getElementById(id); };
+  function fmt(s) { return 'Time left: 00:' + String(s).padStart(2, '0'); }
+  function render() {
+    var item = Q[idx], L = 'ABCD';
+    $('counter').textContent = 'Question ' + (idx + 1) + ' of ' + Q.length;
+    var qt = $('question-text');
+    qt.textContent = '';
+    if (item.img) { var im = document.createElement('img'); im.src = item.img; im.alt = ''; qt.appendChild(im); }
+    else qt.textContent = item.q;
+    var box = $('choices'); box.textContent = '';
+    item.c.forEach(function (text, i) {
+      var lab = document.createElement('label'); lab.className = 'choice';
+      lab.innerHTML = '<input type="radio" name="answer" value="' + L[i] + '"> <span class="choice-letter">' + L[i] + '.</span> <span class="choice-text"></span>' +
+                      (i === item.a ? '<span style="display:none">SECRET-KEY correct</span>' : '');
+      lab.querySelector('.choice-text').textContent = text;
+      box.appendChild(lab);
+    });
+    $('answer-key').textContent = 'SECRET-KEY Correct answer: ' + L[item.a];
+    $('result').textContent = '';
+    $('timer').textContent = fmt(left);
+  }
+  function show(i) { idx = ((i % Q.length) + Q.length) % Q.length; left = INTERVAL; render(); }
+  function tick() { left = Math.max(0, left - 1); $('timer').textContent = fmt(left); if (left === 0 && AUTO) show(idx + 1); }
+  $('submit').addEventListener('click', function () { $('result').textContent = 'Submitted (demo only).'; });
+  setInterval(tick, 1000);
+  window.__demoQuiz = { show: show, tick: tick, get index() { return idx; }, get questionText() { return $('question-text').textContent; } };
+  render();
+})();
+</script>
+</body>
+</html>

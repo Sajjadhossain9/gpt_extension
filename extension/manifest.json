@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "MCQ Sidebar",
+  "version": "1.0.0",
+  "description": "Practice-quiz helper: shows an AI-suggested answer in the side panel. Read-only on the page; you select and submit answers yourself.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "Open MCQ Sidebar" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "permissions": ["sidePanel", "scripting", "storage", "tabs"],
+  "host_permissions": ["http://127.0.0.1:8787/*", "http://localhost:8787/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}
