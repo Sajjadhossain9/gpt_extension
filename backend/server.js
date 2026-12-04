@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MAX_BODY = 32 * 1024;
-const DEFAULT_MODEL = 'gpt-6-astra';      // from OpenAI's web_search docs examples; override with OPENAI_MODEL
+const DEFAULT_MODEL = 'gpt-5.4-mini';     // Supports Structured Outputs and web search
 const RETRY_MIN_MS = 6000;                // only retry "Uncertain" with search if at least this much budget is left
 
 export function loadEnvFile(file = path.join(here, '.env'), env = process.env) {
@@ -154,8 +154,16 @@ export async function callOpenAI(input, { search, signal, env = process.env, fet
     body: JSON.stringify(buildOpenAIRequest(input, { search, env }))
   });
   if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    const code = data?.error?.code;
+    const advice = res.status === 401 ? 'Check OPENAI_API_KEY in backend/.env.'
+      : res.status === 403 || res.status === 404 || code === 'model_not_found' ? 'Check OPENAI_MODEL and your API project’s model access.'
+      : code === 'insufficient_quota' ? 'Check the API project’s billing and usage limits.'
+      : res.status === 429 ? 'The API rate limit was reached. Try again shortly.'
+      : res.status === 400 ? 'Check OPENAI_MODEL and OPENAI_REASONING_EFFORT. For web search, use a model that supports it.'
+      : 'Try again shortly.';
     console.error('OpenAI API returned HTTP', res.status);
-    throw httpError(502, 'AI API error (HTTP ' + res.status + ')' + (res.status === 401 ? ': check OPENAI_API_KEY' : res.status === 404 ? ': check OPENAI_MODEL' : ''));
+    throw httpError(502, 'OpenAI API returned HTTP ' + res.status + '. ' + advice);
   }
   const data = await res.json();
   const text = extractText(data);
